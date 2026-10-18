@@ -3,7 +3,7 @@
 - [x] Step 0: project skeleton
 - [x] Step 1: config and message contract
 - [ ] Step 2: database
-- [ ] Step 3: load and inspect data
+- [x] Step 3: load and inspect data
 - [ ] Step 4: cleaning and features
 - [ ] Step 5: windows, split, scaling
 - [ ] Step 6: filter agent
