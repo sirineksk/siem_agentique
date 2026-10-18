@@ -1,7 +1,7 @@
 # Progress
 
-- [ ] Step 0: project skeleton
-- [ ] Step 1: config and message contract
+- [x] Step 0: project skeleton
+- [x] Step 1: config and message contract
 - [ ] Step 2: database
 - [ ] Step 3: load and inspect data
 - [ ] Step 4: cleaning and features
