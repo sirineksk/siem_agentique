@@ -29,17 +29,17 @@ def test_filter_agent_initialization(dummy_model_path):
     assert agent.threshold == 0.5
 
 
-def test_filter_agent_predict_returns_agent_message(dummy_model_path):
-    """predict returns an AgentMessage using only the original fields."""
+def test_filter_agent_run_returns_agent_message(dummy_model_path):
+    """run returns an AgentMessage with max and mean in details."""
     agent = FilterAgent(model_path=dummy_model_path, threshold=0.5)
-    window = np.random.rand(10, N_FEATURES)  # 10 flows, 49 features (fake data)
-    result = agent.predict(window_id="w1", window=window)
+    window = np.random.rand(10, N_FEATURES)
+    result = agent.run(window, "w1")
 
     assert isinstance(result, AgentMessage)
     assert result.window_id == "w1"
     assert result.agent == "filter"
     assert 0.0 <= result.score <= 1.0
     assert result.label in (0, 1)
+    assert result.details["max"] == result.score
+    assert 0.0 <= result.details["mean"] <= result.details["max"]
     assert result.details["n_flows"] == 10
-    assert 0 <= result.details["n_suspicious"] <= 10
-    assert result.timestamp != ""

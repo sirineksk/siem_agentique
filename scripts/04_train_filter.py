@@ -52,7 +52,7 @@ def train_filter():
 
     # Split data: 70% train, 15% val, 15% test
     X_train, X_temp, y_train, y_temp = train_test_split(X_flows, y_flows, test_size=0.3, random_state=42)
-    X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
+    X_val, _, y_val, _ = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
     # Exact parameters from the specification
     models = {
@@ -74,11 +74,10 @@ def train_filter():
         # 1. Find best threshold on validation set
         best_thresh, best_val_f1 = find_best_threshold(model, X_val, y_val)
 
-        # 2. Evaluate on test set using the chosen threshold
-        test_probs = model.predict_proba(X_test)[:, 1]
-        test_preds = (test_probs >= best_thresh).astype(int)
-        test_f1 = f1_score(y_test, test_preds, zero_division=0)
-        cm = confusion_matrix(y_test, test_preds)
+        # 2. Confusion matrix on validation set at the chosen threshold
+        val_probs = model.predict_proba(X_val)[:, 1]
+        val_preds = (val_probs >= best_thresh).astype(int)
+        cm = confusion_matrix(y_val, val_preds)
 
         # 3. Save model
         model_filename = f"filter_{name.lower()}.joblib"
@@ -89,15 +88,13 @@ def train_filter():
         meta[name] = {
             "best_threshold": float(best_thresh),
             "val_f1": float(best_val_f1),
-            "test_f1": float(test_f1),
-            "model_path": model_path
+            "model_filename": model_filename,
         }
 
         comparison.append({
             "model": name,
             "threshold": float(best_thresh),
             "val_f1": float(best_val_f1),
-            "test_f1": float(test_f1)
         })
 
         # 5. Plot and save confusion matrix
