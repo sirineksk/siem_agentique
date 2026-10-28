@@ -98,3 +98,20 @@ def test_bad_window_shape_is_rejected(dummy_model_path):
     agent = FilterAgent(model_path=dummy_model_path)
     with pytest.raises(ValueError):
         agent.run(np.random.rand(N_FEATURES), "w1")
+
+
+def test_score_windows_matches_run(dummy_model_path):
+    """The batch scores equal the scores of run(), so training and runtime agree."""
+    agent = FilterAgent(model_path=dummy_model_path)
+    windows = np.random.rand(3, 10, N_FEATURES)
+    batch = agent.score_windows(windows)
+    assert batch.shape == (3, 10)
+    for i in range(3):
+        single = agent.run(windows[i], f"w{i}").details["flow_scores"]
+        assert batch[i] == pytest.approx(single)
+
+
+def test_score_windows_rejects_bad_shape(dummy_model_path):
+    agent = FilterAgent(model_path=dummy_model_path)
+    with pytest.raises(ValueError):
+        agent.score_windows(np.random.rand(10, N_FEATURES))

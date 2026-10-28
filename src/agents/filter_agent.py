@@ -53,6 +53,15 @@ class FilterAgent:
         """Return the attack probability of each flow, shape (n_flows,)."""
         return self.model.predict_proba(flows)[:, 1]
 
+    def score_windows(self, windows) -> np.ndarray:
+        """Flow scores of many windows at once: (n, n_flows, F) -> (n, n_flows)."""
+        windows = np.asarray(windows)
+        if windows.ndim != 3:
+            raise ValueError("windows must have shape (n, n_flows, n_features), "
+                             f"got {windows.shape}")
+        n, n_flows, n_features = windows.shape
+        return self._score_flows(windows.reshape(-1, n_features)).reshape(n, n_flows)
+
     def predict(self, window_id: str, window) -> AgentMessage:
         """Score one window of flows and return an AgentMessage.
 

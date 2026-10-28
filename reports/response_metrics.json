@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.9863542187611631,
+  "macro_f1": 0.7408155365985627,
+  "labels": [
+    "ALLOW",
+    "ALERT",
+    "BLOCK_IP",
+    "ISOLATE_HOST"
+  ],
+  "confusion_matrix": [
+    [
+      13452,
+      11,
+      1,
+      2
+    ],
+    [
+      0,
+      102,
+      21,
+      47
+    ],
+    [
+      0,
+      23,
+      150,
+      20
+    ],
+    [
+      1,
+      49,
+      16,
+      102
+    ]
+  ],
+  "support": {
+    "ALLOW": 13466,
+    "ALERT": 170,
+    "BLOCK_IP": 193,
+    "ISOLATE_HOST": 168
+  },
+  "mode": "real",
+  "n_val": 13997,
+  "n_test": 13997,
+  "val_support": {
+    "ALLOW": 13465,
+    "ALERT": 168,
+    "BLOCK_IP": 189,
+    "ISOLATE_HOST": 175
+  }
+}

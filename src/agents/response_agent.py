@@ -187,3 +187,25 @@ def plot_confusion_png(result: dict, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path, dpi=120)
     plt.close(fig)
+
+
+def features_from_agents(X, meta: pd.DataFrame, filter_agent, rnn_agent) -> pd.DataFrame:
+    """Five tree features of many windows, computed with the trained agents.
+
+    X: scaled windows (n, 10, F). meta: windows_meta of the same split, same order.
+    filter_agent needs score_windows(X) -> (n, 10); rnn_agent needs score(X) -> (n,).
+    Returns window_id, srcip, attack_cat and the five features (FEATURE_NAMES).
+    """
+    X = np.asarray(X)
+    if len(X) != len(meta):
+        raise ValueError(f"{len(X)} windows but {len(meta)} meta rows")
+    flow_scores = np.asarray(filter_agent.score_windows(X), dtype=float)
+    rnn_scores = np.asarray(rnn_agent.score(X), dtype=float)
+    if flow_scores.shape != X.shape[:2] or rnn_scores.shape != (len(X),):
+        raise ValueError("Unexpected score shapes returned by the agents")
+    table = make_feature_table(flow_scores.mean(axis=1), flow_scores.max(axis=1),
+                               rnn_scores, meta)
+    table.insert(0, "attack_cat", meta["attack_cat"].to_numpy())
+    table.insert(0, "srcip", meta["srcip"].to_numpy())
+    table.insert(0, "window_id", meta["window_id"].to_numpy())
+    return table
