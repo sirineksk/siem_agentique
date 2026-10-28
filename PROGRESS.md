@@ -8,8 +8,8 @@
 - [ ] Step 5: windows, split, scaling
 - [ ] Step 6: filter agent
 - [ ] Step 7: RNN agent
-- [ ] Step 8: response agent
-- [ ] Step 9: pipeline
+- [x] Step 8: response agent
+- [x] Step 9: pipeline
 - [ ] Step 10: simulation
 - [ ] Step 11: Streamlit app
 - [ ] Step 12: final evaluation
