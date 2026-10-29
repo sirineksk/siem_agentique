@@ -10,7 +10,7 @@
 - [ ] Step 7: RNN agent
 - [x] Step 8: response agent
 - [x] Step 9: pipeline
-- [ ] Step 10: simulation
+- [x] Step 10: simulation
 - [ ] Step 11: Streamlit app
-- [ ] Step 12: final evaluation
+- [x] Step 12: final evaluation
 - [ ] Step 13: cleanup and run from scratch
