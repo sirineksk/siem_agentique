@@ -23,6 +23,7 @@ from src.agents.response_agent import (  # noqa: E402
     ResponseAgent, make_feature_table, make_labels, train_tree)
 from src.database import db  # noqa: E402
 from src.pipeline import MIN_ATTACK_WINDOWS, SIEMPipeline  # noqa: E402
+from src.simulation.network_sim import NetworkSimulator  # noqa: E402
 
 # Fake windows: score level and (unique_dst_ips, unique_dst_ports) per attack category
 DEMO_LEVELS = {"Normal": 0.05, "Fuzzers": 0.35, "DoS": 0.65, "Exploits": 0.93}
@@ -99,14 +100,18 @@ def main():
             engine = db.get_engine(f"sqlite:///{(out / 'demo.db').as_posix()}")
             agents = {"filter_agent": FakeFilter(), "rnn_agent": FakeRNN(),
                       "response_agent": fake_response_agent(levels, meta)}
-            data_dir = out
+            data_dir, image_dir = out, out
             print(f"DEMO MODE (fake agents and data). Outputs in {out}")
         else:
             engine, agents, data_dir = db.get_engine(), {}, None
+            image_dir = config.REPORTS_DIR
         db.init_db(engine)
         before = row_counts(engine)
-        pipeline = SIEMPipeline(engine=engine, **agents)
+        simulator = NetworkSimulator()
+        simulator.draw(Path(image_dir) / "network_before.png", "Network before the batch")
+        pipeline = SIEMPipeline(engine=engine, simulator=simulator, **agents)
         summary = pipeline.run_batch(split=args.split, n=args.n, data_dir=data_dir)
+        simulator.draw(Path(image_dir) / "network_after.png", "Network after the batch")
         after = row_counts(engine)
     except (RuntimeError, FileNotFoundError, ValueError, SQLAlchemyError) as error:
         print("Cannot run the pipeline:", error)
@@ -119,6 +124,8 @@ def main():
     if summary["n_attack_windows"] < MIN_ATTACK_WINDOWS:
         print(f"WARNING: fewer than {MIN_ATTACK_WINDOWS} attack windows in the sample")
     print("Actions:", summary["actions"])
+    print("Simulation:", summary["simulation"])
+    print(f"Network drawings: {Path(image_dir) / 'network_before.png'} and network_after.png")
     print(f"detection_results: +{detections} rows (expected {2 * n}), total {after[0]}")
     print(f"response_actions:  +{actions} rows (expected {n}), total {after[1]}")
     if (detections, actions) == (2 * n, n):

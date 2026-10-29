@@ -164,11 +164,73 @@ def test_missing_meta_key_is_rejected(engine, response_agent):
     assert counts(engine) == (0, 0)
 
 
-def test_simulator_is_not_supported_yet(engine, response_agent):
-    with pytest.raises(NotImplementedError):
-        SIEMPipeline(filter_agent=FakeFilter(HIGH), rnn_agent=FakeRNN(0.9),
-                     response_agent=response_agent, simulator=object(), engine=engine)
-    assert db.count_rows("analysis_runs", engine=engine) == 0
+class BadSimulator:
+    """Broken simulator: returns an unknown status."""
+
+    def apply(self, action, srcip, dstip):
+        return {"status": "weird", "details": ""}
+
+
+def make_sim_pipeline(engine, response_agent, simulator, scores=HIGH, rnn=0.93):
+    """Pipeline with fake agents and a simulator."""
+    return SIEMPipeline(filter_agent=FakeFilter(scores), rnn_agent=FakeRNN(rnn),
+                        response_agent=response_agent, simulator=simulator, engine=engine)
+
+
+def test_simulator_applies_the_decision_and_status_is_saved(engine, response_agent):
+    from src.simulation.network_sim import NetworkSimulator
+    sim = NetworkSimulator()
+    result = make_sim_pipeline(engine, response_agent, sim).run_window(WINDOW, META)
+    host = sim.map_target(META["dstip_main"])
+    assert result["decision"].action == "ISOLATE_HOST"
+    assert result["simulation"]["status"] == "applied"
+    assert sim.state()["hosts"][host] == "isolated"
+    with Session(engine) as session:
+        assert session.query(ResponseAction).one().simulation_status == "applied"
+
+
+def test_repeated_action_on_the_same_host_is_noop(engine, response_agent):
+    from src.simulation.network_sim import NetworkSimulator
+    pipeline = make_sim_pipeline(engine, response_agent, NetworkSimulator())
+    pipeline.run_window(WINDOW, META)
+    pipeline.run_window(WINDOW, {**META, "window_id": "w000002"})
+    with Session(engine) as session:
+        statuses = [a.simulation_status for a in
+                    session.query(ResponseAction).order_by(ResponseAction.id)]
+    assert statuses == ["applied", "noop"]
+
+
+def test_allow_leaves_the_network_unchanged(engine, response_agent):
+    from src.simulation.network_sim import NetworkSimulator
+    sim = NetworkSimulator()
+    before = sim.state()
+    pipeline = make_sim_pipeline(engine, response_agent, sim, scores=LOW, rnn=0.05)
+    result = pipeline.run_window(WINDOW, LOW_META)
+    assert result["decision"].action == "ALLOW"
+    assert result["simulation"]["status"] == "noop"
+    assert sim.state() == before
+
+
+def test_unknown_simulation_status_saves_nothing(engine, response_agent):
+    pipeline = make_sim_pipeline(engine, response_agent, BadSimulator())
+    with pytest.raises(ValueError):
+        pipeline.run_window(WINDOW, META)
+    assert counts(engine) == (0, 0)
+
+
+def test_batch_counts_simulation_statuses(engine, response_agent, tmp_path):
+    from src.simulation.network_sim import NetworkSimulator
+    write_split(tmp_path, 40, attack_idx=range(0, 40, 4))
+    pipeline = make_sim_pipeline(engine, response_agent, NetworkSimulator())
+    summary = pipeline.run_batch(n=20, data_dir=tmp_path)
+    # every window isolates the same host: the first changes the network, the others do not
+    assert summary["simulation"] == {"applied": 1, "noop": 19}
+
+
+def test_batch_without_simulator_counts_noop(engine, response_agent, tmp_path):
+    write_split(tmp_path, 40, attack_idx=range(0, 40, 4))
+    summary = make_pipeline(engine, response_agent).run_batch(n=20, data_dir=tmp_path)
+    assert summary["simulation"] == {"applied": 0, "noop": 20}
 
 
 def write_split(folder, n_windows=40, attack_idx=()):
