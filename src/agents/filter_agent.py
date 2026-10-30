@@ -9,25 +9,29 @@ import config  # match how the other modules import config
 from src.agents.messages import AgentMessage
 
 META_FILENAME = "filter_meta.json"
+DEFAULT_MODEL = "LogisticRegression"
 
 
 class FilterAgent:
     """Flow-level filter: scores each flow, then summarises a window."""
 
-    def __init__(self, model_path=None, threshold=None,
-                 model_name="LogisticRegression"):
-        """Load the model and threshold; defaults come from filter_meta.json."""
+    def __init__(self, model_path=None, threshold=None, model_name=None):
+        """Load the chosen model and its threshold from models/filter_meta.json."""
         meta = {}
         meta_path = os.path.join(config.MODELS_DIR, META_FILENAME)
         if os.path.exists(meta_path):
             with open(meta_path, encoding="utf-8") as f:
-                meta = json.load(f).get(model_name, {})
+                meta = json.load(f)
+        if model_name is None:
+            model_name = meta.get("chosen_model", DEFAULT_MODEL)
+        info = meta.get(model_name, {})
         if model_path is None:
-            filename = meta.get("model_filename",
+            filename = info.get("model_path",
                                 f"filter_{model_name.lower()}.joblib")
             model_path = os.path.join(config.MODELS_DIR, filename)
+        self.model_name = model_name
         self.model = joblib.load(model_path)
-        self.threshold = (meta.get("best_threshold", 0.5)
+        self.threshold = (info.get("best_threshold", 0.5)
                           if threshold is None else threshold)
 
     def _score_flows(self, flows):
@@ -47,8 +51,10 @@ class FilterAgent:
             details={
                 "max": score,
                 "mean": float(np.mean(scores)),
+                "flow_scores": [float(s) for s in scores],
                 "n_flows": int(len(flows)),
                 "n_suspicious": int(np.sum(scores >= self.threshold)),
                 "threshold": float(self.threshold),
+                "model": self.model_name,
             },
         )
