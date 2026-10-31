@@ -7,7 +7,7 @@
 - [x] Step 4: cleaning and features
 - [x] Step 5: windows, split, scaling
 - [ ] Step 6: filter agent
-- [ ] Step 7: RNN agent
+- [x] Step 7: RNN agent
 - [ ] Step 8: response agent
 - [ ] Step 9: pipeline
 - [ ] Step 10: simulation
