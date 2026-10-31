@@ -77,8 +77,7 @@ class SIEMPipeline:
     def __init__(self, filter_agent=None, rnn_agent=None, response_agent=None,
                  simulator=None, engine=None, dataset_name=DATASET_NAME, seed=SEED):
         """Load the agents (if not given) and start a database run."""
-        if simulator is not None:
-            raise NotImplementedError("The simulator interface is defined in Step 10.")
+        self.simulator = simulator  # None, or an object with apply(action, srcip, dstip)
         self.filter_agent = filter_agent if filter_agent is not None else _load_filter_agent()
         self.rnn_agent = rnn_agent if rnn_agent is not None else _load_rnn_agent()
         self.response_agent = (response_agent if response_agent is not None
@@ -117,7 +116,14 @@ class SIEMPipeline:
                                    meta_row["unique_dst_ports"])
         decision = self.response_agent.run(features, window_id, str(meta_row["srcip"]),
                                            str(meta_row["dstip_main"]))
-        simulation_status = "noop"  # no simulator yet (Step 10)
+        simulation = None
+        simulation_status = "noop"
+        if self.simulator is not None:
+            simulation = self.simulator.apply(decision.action, decision.srcip,
+                                              meta_row["dstip_main"])
+            simulation_status = simulation.get("status")
+            if simulation_status not in ("applied", "noop"):
+                raise ValueError(f"Unexpected simulation status: {simulation_status!r}")
 
         label = None if true_label is None else int(true_label)
         for msg in (filter_msg, rnn_msg):
@@ -127,7 +133,7 @@ class SIEMPipeline:
                        target_host=decision.target_host, reason=decision.reason,
                        simulation_status=simulation_status, engine=self.engine)
         return {"filter": filter_msg, "rnn": rnn_msg, "features": features,
-                "decision": decision, "simulation": None}
+                "decision": decision, "simulation": simulation}
 
     def run_batch(self, split="test", n=100, seed=SEED, data_dir=None) -> dict:
         """Process n random windows of a split, then close the database run.
@@ -143,15 +149,19 @@ class SIEMPipeline:
             X, y, meta = load_windows(split, data_dir)
             indices = sample_indices(y, n, seed)
             actions = dict.fromkeys(ACTIONS, 0)
+            simulation = {"applied": 0, "noop": 0}
             for i in indices:
                 result = self.run_window(X[i], meta.iloc[i], true_label=y[i])
                 actions[result["decision"].action] += 1
+                status = result["simulation"]["status"] if result["simulation"] else "noop"
+                simulation[status] += 1
         except Exception:
             self._close("failed")
             raise
         self._close("finished")
         return {"run_id": self.run_id, "split": split, "n_windows": len(indices),
-                "n_attack_windows": int(y[indices].sum()), "actions": actions}
+                "n_attack_windows": int(y[indices].sum()), "actions": actions,
+                "simulation": simulation}
 
     def _close(self, status):
         """Set the final status of the database run."""

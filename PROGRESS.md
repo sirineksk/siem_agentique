@@ -6,11 +6,11 @@
 - [x] Step 3: load and inspect data
 - [x] Step 4: cleaning and features
 - [x] Step 5: windows, split, scaling
-- [ ] Step 6: filter agent
+- [x] Step 6: filter agent
 - [x] Step 7: RNN agent
-- [ ] Step 8: response agent
-- [ ] Step 9: pipeline
-- [ ] Step 10: simulation
+- [x] Step 8: response agent
+- [x] Step 9: pipeline
+- [x] Step 10: simulation
 - [ ] Step 11: Streamlit app
-- [ ] Step 12: final evaluation
+- [x] Step 12: final evaluation
 - [ ] Step 13: cleanup and run from scratch

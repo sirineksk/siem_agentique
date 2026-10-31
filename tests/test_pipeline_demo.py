@@ -14,3 +14,6 @@ def test_demo_processes_100_windows_and_row_counts_match(tmp_path):
     assert "+200 rows (expected 200)" in done.stdout
     assert "+100 rows (expected 100)" in done.stdout
     assert "Row counts match." in done.stdout
+    assert "Simulation:" in done.stdout
+    assert (tmp_path / "network_before.png").exists()
+    assert (tmp_path / "network_after.png").exists()

@@ -22,8 +22,8 @@ import pandas as pd  # noqa: E402
 
 import config  # noqa: E402
 from src.agents.response_agent import (  # noqa: E402
-    FEATURE_NAMES, action_counts, evaluate_tree, make_labels, plot_confusion_png,
-    plot_tree_png, rare_actions, save_metrics, train_tree)
+    FEATURE_NAMES, action_counts, evaluate_tree, features_from_agents, make_labels,
+    plot_confusion_png, plot_tree_png, rare_actions, save_metrics, train_tree)
 
 # Fake centers (filter_mean, filter_max, rnn_score, ips, ports) per attack category
 DEMO_CENTERS = {
@@ -46,7 +46,25 @@ def fake_features(per_class, seed):
     return pd.DataFrame(rows, columns=[*FEATURE_NAMES, "attack_cat"])
 
 
-def load_real():
+def make_real_features(split):
+    """Compute the five features of a split with the trained Filter and RNN agents."""
+    from src.agents.filter_agent import FilterAgent
+    from src.agents.rnn_agent import RNNAgent
+    from src.pipeline import load_windows
+
+    X, _, meta = load_windows(split)
+    print(f"Computing the features of {len(X)} {split} windows with the real agents...")
+    return features_from_agents(X, meta, FilterAgent(), RNNAgent())
+
+
+def load_real(regenerate=False):
+    """Read the VAL and TEST feature tables, computing and saving them first if needed."""
+    tables = []
+    for split in ("val", "test"):
+        path = config.DATA_PROCESSED / f"response_features_{split}.parquet"
+        if regenerate or not path.exists():
+            make_real_features(split).to_parquet(path, index=False)
+        table = pd.read_parquet(path)
     """Read the real VAL and TEST feature tables."""
     tables = []
     for split in ("val", "test"):
@@ -70,6 +88,8 @@ def main():
     parser.add_argument("--per-class", type=int, default=30, help="demo only")
     parser.add_argument("--allow-rare", action="store_true",
                         help="continue even if an action has fewer than 20 VAL windows")
+    parser.add_argument("--regenerate", action="store_true",
+                        help="real mode: recompute the features even if the files exist")
     args = parser.parse_args()
 
     if args.demo:
@@ -80,7 +100,7 @@ def main():
         print(f"DEMO MODE (fake data). Outputs in {out}")
     else:
         try:
-            val, test = load_real()
+            val, test = load_real(args.regenerate)
         except (FileNotFoundError, ValueError) as error:
             print(error)
             return 1
