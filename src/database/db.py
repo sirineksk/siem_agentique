@@ -135,6 +135,21 @@ def count_rows(table: str, engine: Engine | None = None) -> int:
         return session.scalar(select(func.count()).select_from(Base.metadata.tables[table]))
 
 
+def recent_rows(table: str, limit: int = 50, engine: Engine | None = None) -> list[dict]:
+    """Return the last `limit` rows of one of the five tables (newest first) as dictionaries."""
+    if table not in Base.metadata.tables:
+        raise ValueError(f"Unknown table {table!r}. Known: {sorted(Base.metadata.tables)}")
+    if limit < 1:
+        raise ValueError("limit must be at least 1")
+    if engine is None:
+        engine = get_engine()
+    tbl = Base.metadata.tables[table]
+    with Session(engine) as session:
+        rows = session.execute(
+            select(tbl).order_by(tbl.c.id.desc()).limit(limit)).mappings().all()
+    return [dict(row) for row in rows]
+
+
 def main() -> None:
     """Command line: python -m src.database.db --init"""
     parser = argparse.ArgumentParser(description="Database utilities.")

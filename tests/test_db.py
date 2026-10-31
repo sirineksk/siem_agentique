@@ -64,3 +64,19 @@ def test_finish_run(engine):
 def test_count_rows_unknown_table(engine):
     with pytest.raises(ValueError):
         db.count_rows("users", engine=engine)
+
+
+def test_recent_rows_newest_first_and_limited(engine):
+    run_id = db.start_run("UNSW-NB15", 42, engine=engine)
+    for i in range(5):
+        db.save_detection(run_id, f"w{i}", "rnn", 0.5, 0, engine=engine)
+    rows = db.recent_rows("detection_results", limit=3, engine=engine)
+    assert [r["window_id"] for r in rows] == ["w4", "w3", "w2"]
+    assert rows[0]["run_id"] == run_id
+
+
+def test_recent_rows_rejects_bad_input(engine):
+    with pytest.raises(ValueError):
+        db.recent_rows("users", engine=engine)
+    with pytest.raises(ValueError):
+        db.recent_rows("datasets", limit=0, engine=engine)

@@ -11,6 +11,6 @@
 - [x] Step 8: response agent
 - [x] Step 9: pipeline
 - [x] Step 10: simulation
-- [ ] Step 11: Streamlit app
+- [x] Step 11: Streamlit app
 - [x] Step 12: final evaluation
 - [ ] Step 13: cleanup and run from scratch
