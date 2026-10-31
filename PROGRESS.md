@@ -5,7 +5,7 @@
 - [x] Step 2: database
 - [x] Step 3: load and inspect data
 - [x] Step 4: cleaning and features
-- [ ] Step 5: windows, split, scaling
+- [x] Step 5: windows, split, scaling
 - [ ] Step 6: filter agent
 - [ ] Step 7: RNN agent
 - [ ] Step 8: response agent
