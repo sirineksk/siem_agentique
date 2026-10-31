@@ -54,17 +54,23 @@ class EpochTimer:
     """Keras callback that records the duration of each epoch."""
 
     def __new__(cls):
+        """Return a new timer callback (Keras is imported only when needed)."""
         from tensorflow import keras
 
         class _Timer(keras.callbacks.Callback):
+            """Callback that stores the duration of every epoch in `durations`."""
+
             def __init__(self):
+                """Start with no recorded duration."""
                 super().__init__()
                 self.durations = []
 
             def on_epoch_begin(self, epoch, logs=None):
+                """Remember the time at which the epoch starts."""
                 self._start = time.time()
 
             def on_epoch_end(self, epoch, logs=None):
+                """Store the duration of the epoch that just ended."""
                 self.durations.append(time.time() - self._start)
 
         return _Timer()
