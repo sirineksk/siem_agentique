@@ -13,4 +13,4 @@
 - [x] Step 10: simulation
 - [x] Step 11: Streamlit app
 - [x] Step 12: final evaluation
-- [ ] Step 13: cleanup and run from scratch
+- [x] Step 13: cleanup and run from scratch
