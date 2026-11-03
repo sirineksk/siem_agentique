@@ -35,6 +35,7 @@ class FakeFilter:
     """Fake filter agent: the whole window is filled with one score level."""
 
     def run(self, window_X, window_id):
+        """Score the window: the level is the mean of the fake window."""
         level = float(np.mean(window_X))
         scores = [0.8 * level] * 9 + [level]
         details = {"flow_scores": scores, "mean": float(np.mean(scores)), "max": level}
@@ -45,6 +46,7 @@ class FakeRNN:
     """Fake RNN agent: the score is the level of the window."""
 
     def run(self, window_X, window_id):
+        """Score the window: the level is the mean of the fake window."""
         level = float(np.mean(window_X))
         return AgentMessage(window_id, "rnn", level, int(level >= 0.5), {"threshold": 0.5})
 
