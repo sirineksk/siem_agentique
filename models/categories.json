@@ -1,0 +1,38 @@
+{
+  "proto": [
+    "tcp",
+    "udp",
+    "arp",
+    "ospf",
+    "unas",
+    "icmp",
+    "sctp",
+    "any",
+    "sep",
+    "gre"
+  ],
+  "state": [
+    "FIN",
+    "CON",
+    "INT",
+    "REQ",
+    "CLO",
+    "URH",
+    "RST",
+    "ECO",
+    "ACC",
+    "PAR"
+  ],
+  "service": [
+    "-",
+    "dns",
+    "http",
+    "ftp-data",
+    "smtp",
+    "ftp",
+    "ssh",
+    "pop3",
+    "ssl",
+    "snmp"
+  ]
+}
