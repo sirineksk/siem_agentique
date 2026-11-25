@@ -1,31 +1,23 @@
 """Filter agent: flow-level scores aggregated into one window score."""
 import json
-<<<<<<< HEAD
 import os
-=======
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
-
 import joblib
 import numpy as np
 
-<<<<<<< HEAD
 import config  # match how the other modules import config
 from src.agents.messages import AgentMessage
 
 META_FILENAME = "filter_meta.json"
 DEFAULT_MODEL = "LogisticRegression"
-=======
 import config
 from src.agents.messages import AgentMessage
 
 META_FILE = "filter_meta.json"
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
 
 
 class FilterAgent:
     """Flow-level filter: scores each flow, then summarises a window."""
 
-<<<<<<< HEAD
     def __init__(self, model_path=None, threshold=None, model_name=None):
         """Load the chosen model and its threshold from models/filter_meta.json."""
         meta = {}
@@ -44,7 +36,6 @@ class FilterAgent:
         self.model = joblib.load(model_path)
         self.threshold = (info.get("best_threshold", 0.5)
                           if threshold is None else threshold)
-=======
     def __init__(self, model_path: str | None = None, threshold: float | None = None):
         """Load a trained model and its decision threshold.
 
@@ -80,19 +71,16 @@ class FilterAgent:
         # only the file name is used, so absolute paths from another machine do not matter
         file_name = info["model_path"].replace("\\", "/").split("/")[-1]
         return config.MODELS_DIR / file_name, float(info["best_threshold"])
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
 
     def _score_flows(self, flows):
         """Return the attack probability of each flow, shape (n_flows,)."""
         return self.model.predict_proba(flows)[:, 1]
 
-<<<<<<< HEAD
     def run(self, window_X, window_id) -> AgentMessage:
         """Score one window of shape (n_flows, F) and return an AgentMessage."""
         flows = np.asarray(window_X)
         scores = self._score_flows(flows)
         score = float(np.max(scores))
-=======
     def score_windows(self, windows) -> np.ndarray:
         """Flow scores of many windows at once: (n, n_flows, F) -> (n, n_flows)."""
         windows = np.asarray(windows)
@@ -103,39 +91,26 @@ class FilterAgent:
         return self._score_flows(windows.reshape(-1, n_features)).reshape(n, n_flows)
 
     def predict(self, window_id: str, window) -> AgentMessage:
-        """Score one window of flows and return an AgentMessage.
-
-        The window score is the score of its most suspicious flow.
-        Uses only the original AgentMessage fields.
-        """
+        """Score one window of shape (n_flows, n_features); return an AgentMessage. The window score is the score of its most suspicious flow."""
         flows = np.asarray(window)
         if flows.ndim != 2 or len(flows) == 0:
-            raise ValueError(f"window must have shape (n_flows, n_features), got {flows.shape}")
+            raise ValueError(
+                f"window must have shape (n_flows, n_features), got {flows.shape}")
         flow_scores = self._score_flows(flows)
         score = float(np.max(flow_scores))
-        label = int(score >= self.threshold)
-        n_suspicious = int(np.sum(flow_scores >= self.threshold))
-
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
         return AgentMessage(
             window_id=str(window_id),
             agent="filter",
             score=score,
             label=int(score >= self.threshold),
             details={
-<<<<<<< HEAD
                 "max": score,
-                "mean": float(np.mean(scores)),
-                "flow_scores": [float(s) for s in scores],
-=======
-                "flow_scores": [float(s) for s in flow_scores],
                 "mean": float(np.mean(flow_scores)),
-                "max": score,
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
+                "flow_scores": [float(s) for s in flow_scores],
                 "n_flows": int(len(flows)),
-                "n_suspicious": int(np.sum(scores >= self.threshold)),
+                "n_suspicious": int(np.sum(flow_scores >= self.threshold)),
                 "threshold": float(self.threshold),
-                "model": self.model_name,
+                "model": getattr(self, "model_name", None),
             },
         )
 

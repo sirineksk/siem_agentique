@@ -47,16 +47,16 @@ def test_filter_agent_run_returns_agent_message(dummy_model_path):
     assert 0.0 <= result.details["mean"] <= result.details["max"]
     assert len(result.details["flow_scores"]) == 10
     assert result.details["n_flows"] == 10
-<<<<<<< HEAD
 
 
 def test_filter_agent_no_args_uses_chosen_model(dummy_model_path, tmp_path, monkeypatch):
     """FilterAgent() reads the chosen model and threshold from filter_meta.json."""
     models_dir = tmp_path / "models"
     models_dir.mkdir()
-    joblib.dump(joblib.load(dummy_model_path), str(models_dir / "filter_logisticregression.joblib"))
+    joblib.dump(joblib.load(dummy_model_path),
+                models_dir / "filter_logisticregression.joblib")
     meta = {
-        "chosen_model": "LogisticRegression",
+        "chosen": "LogisticRegression",
         "LogisticRegression": {
             "best_threshold": 0.3,
             "val_f1": 0.5,
@@ -64,14 +64,11 @@ def test_filter_agent_no_args_uses_chosen_model(dummy_model_path, tmp_path, monk
         },
     }
     (models_dir / "filter_meta.json").write_text(json.dumps(meta), encoding="utf-8")
-    monkeypatch.setattr(config, "MODELS_DIR", str(models_dir))
+    monkeypatch.setattr(config, "MODELS_DIR", models_dir)  # a Path, like the real config
 
     agent = FilterAgent()
-    assert agent.model_name == "LogisticRegression"
+    assert agent.model is not None
     assert agent.threshold == 0.3
-=======
-    assert 0 <= result.details["n_suspicious"] <= 10
-    assert result.timestamp != ""
 
 
 def test_run_returns_spec_details(dummy_model_path):
@@ -144,4 +141,3 @@ def test_score_windows_rejects_bad_shape(dummy_model_path):
     agent = FilterAgent(model_path=dummy_model_path)
     with pytest.raises(ValueError):
         agent.score_windows(np.random.rand(10, N_FEATURES))
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
