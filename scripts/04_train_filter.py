@@ -1,6 +1,4 @@
-<<<<<<< HEAD
 """Train the filter agent on the real windows (Step 5)."""
-=======
 """Train the filter agent: flow-level Logistic Regression and Naive Bayes (Step 6).
 
 Run from the project root:  python scripts/04_train_filter.py
@@ -11,11 +9,9 @@ Outputs: models/filter_lr.joblib, models/filter_nb.joblib, models/filter_meta.js
 reports/filter_comparison.csv, reports/cm_logisticregression.png, reports/cm_gaussiannb.png
 """
 import argparse
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
 import json
 import os
 import sys
-<<<<<<< HEAD
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -104,7 +100,6 @@ def train_filter():
         json.dump(meta, f, indent=4)
     pd.DataFrame(comparison).to_csv(os.path.join(config.REPORTS_DIR, "filter_comparison.csv"), index=False)
     print("Training complete!")
-=======
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -226,8 +221,6 @@ def main():
         return 1
     print("Done.")
     return 0
-
->>>>>>> 50c8f35b09efb68deb27d9100e076f69a09cd5f0
 
 
 if __name__ == "__main__":
