@@ -1,6 +1,6 @@
 {
-  "accuracy": 0.9863542187611631,
-  "macro_f1": 0.7408155365985627,
+  "accuracy": 0.9895418715367205,
+  "macro_f1": 0.7241690531298413,
   "labels": [
     "ALLOW",
     "ALERT",
@@ -9,43 +9,43 @@
   ],
   "confusion_matrix": [
     [
-      13452,
-      11,
+      12435,
+      5,
       1,
-      2
+      3
     ],
     [
-      0,
-      102,
-      21,
-      47
-    ],
-    [
-      0,
-      23,
-      150,
+      1,
+      125,
+      14,
       20
     ],
     [
-      1,
-      49,
-      16,
-      102
+      0,
+      25,
+      37,
+      12
+    ],
+    [
+      2,
+      41,
+      10,
+      82
     ]
   ],
   "support": {
-    "ALLOW": 13466,
-    "ALERT": 170,
-    "BLOCK_IP": 193,
-    "ISOLATE_HOST": 168
+    "ALLOW": 12444,
+    "ALERT": 160,
+    "BLOCK_IP": 74,
+    "ISOLATE_HOST": 135
   },
   "mode": "real",
-  "n_val": 13997,
-  "n_test": 13997,
+  "n_val": 12812,
+  "n_test": 12813,
   "val_support": {
-    "ALLOW": 13465,
-    "ALERT": 168,
-    "BLOCK_IP": 189,
-    "ISOLATE_HOST": 175
+    "ALLOW": 12443,
+    "ALERT": 147,
+    "BLOCK_IP": 83,
+    "ISOLATE_HOST": 139
   }
 }

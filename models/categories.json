@@ -8,8 +8,8 @@
     "icmp",
     "sctp",
     "any",
-    "sep",
-    "gre"
+    "emcon",
+    "nvp"
   ],
   "state": [
     "FIN",
@@ -19,8 +19,8 @@
     "CLO",
     "URH",
     "RST",
-    "ECO",
     "ACC",
+    "ECO",
     "PAR"
   ],
   "service": [
@@ -29,8 +29,8 @@
     "http",
     "ftp-data",
     "smtp",
-    "ftp",
     "ssh",
+    "ftp",
     "pop3",
     "ssl",
     "snmp"

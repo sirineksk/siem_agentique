@@ -1,14 +1,14 @@
 {
     "LogisticRegression": {
-        "best_threshold": 0.9645143747329712,
-        "val_f1": 0.9281802864363942,
-        "test_f1": 0.9162337662337663,
+        "best_threshold": 0.9641735553741455,
+        "val_f1": 0.8985228002569043,
+        "test_f1": 0.9005471515931767,
         "model_path": "filter_lr.joblib"
     },
     "GaussianNB": {
-        "best_threshold": 1.0,
-        "val_f1": 0.7487841690424283,
-        "test_f1": 0.7389836231639372,
+        "best_threshold": 0.999992311000824,
+        "val_f1": 0.7576974564926371,
+        "test_f1": 0.7414735745899506,
         "model_path": "filter_nb.joblib"
     },
     "chosen": "LogisticRegression"
