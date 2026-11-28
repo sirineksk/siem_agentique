@@ -4,8 +4,9 @@ Run from the project root:
   python scripts/06_train_response.py --demo   fake data, outputs in a temp folder
   python scripts/06_train_response.py          real features (needs Steps 6 and 7)
 
-Real mode reads data/processed/response_features_{val,test}.parquet: the five
-features plus attack_cat. The tree is trained on VAL and evaluated once on TEST.
+Real mode reads data/processed/response_features_{val,test}.parquet (the five
+features plus attack_cat), and recomputes them if they are older than the windows
+or the models. The tree is trained on VAL and evaluated once on TEST.
 Outputs: models/response_tree.joblib, reports/response_metrics.json,
 reports/response_confusion.png, reports/decision_tree.png
 """
@@ -57,21 +58,30 @@ def make_real_features(split):
     return features_from_agents(X, meta, FilterAgent(), RNNAgent())
 
 
+def newest_input_time(split):
+    """Latest modification time of the files the features of a split are computed from."""
+    inputs = [config.DATA_PROCESSED / f"windows_{split}.npz",
+              config.DATA_PROCESSED / f"windows_meta_{split}.parquet",
+              config.MODELS_DIR / "filter_meta.json",
+              config.MODELS_DIR / "rnn_meta.json"]
+    return max(path.stat().st_mtime for path in inputs if path.exists())
+
+
 def load_real(regenerate=False):
-    """Read the VAL and TEST feature tables, computing and saving them first if needed."""
+    """Read the VAL and TEST feature tables, computing and saving them first if needed.
+
+    A saved table is reused only if it is newer than the windows and the trained
+    Filter and RNN it comes from. Otherwise it is stale (made from an older split or
+    older models) and is recomputed, so old results can never be reused silently.
+    """
     tables = []
     for split in ("val", "test"):
         path = config.DATA_PROCESSED / f"response_features_{split}.parquet"
-        if regenerate or not path.exists():
+        stale = path.exists() and path.stat().st_mtime < newest_input_time(split)
+        if regenerate or stale or not path.exists():
+            if stale and not regenerate:
+                print(f"{path.name} is older than the windows or the models: recomputing it.")
             make_real_features(split).to_parquet(path, index=False)
-        table = pd.read_parquet(path)
-    """Read the real VAL and TEST feature tables."""
-    tables = []
-    for split in ("val", "test"):
-        path = config.DATA_PROCESSED / f"response_features_{split}.parquet"
-        if not path.exists():
-            raise FileNotFoundError(f"{path} not found: the features are made from "
-                                    "the trained Filter and RNN agents (Steps 6 and 7).")
         table = pd.read_parquet(path)
         missing = [c for c in (*FEATURE_NAMES, "attack_cat") if c not in table.columns]
         if missing:

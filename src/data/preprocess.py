@@ -80,6 +80,8 @@ def preprocess(df, categories=None):
     for col in BLANK_TO_ZERO:
         df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
 
+    df = df.drop_duplicates().reset_index(drop=True)
+
     df = df.sort_values(["srcip", "Stime"], kind="stable").reset_index(drop=True)
 
     if categories is None:

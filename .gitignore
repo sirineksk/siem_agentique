@@ -4,3 +4,5 @@ models
 .env
 .venv
 __pycache__
+siem.db
+docs/Teammate_Setup_and_Tasks.pdf
